@@ -1,7 +1,7 @@
 {
   "code": 6,
-  "game": 14,
-  "loud": 14,
-  "name": "1.1.3",
-  "notes": "Hard mode now has every block from Easy and Normal too, as well as the weird ones."
+  "game": 15,
+  "loud": 15,
+  "name": "1.1.4",
+  "notes": "Hard mode now has limited turns: start with 5 and earn one every 5 combos. Fixed blocks flashing in the top left."
 }
