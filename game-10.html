@@ -94,6 +94,12 @@ header{position:relative;width:var(--b);min-width:min(320px,calc(100cqw - 32px))
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:72px;padding:10px 0;border-bottom:2px solid color-mix(in srgb,var(--ink) 18%,transparent);font-size:20px;font-weight:800;text-align:left}
 .top+.row{margin-top:10px}.row small{display:block;font-size:15px;font-weight:600}
 .row:disabled{opacity:.5}
+#sens{gap:6px 12px;padding-bottom:14px}#sens input,.ends{grid-column:1/-1}
+#sld{min-height:44px;padding:4px 16px;border:2px solid var(--ink);border-radius:22px;font-size:15px;font-weight:600}#sld[hidden]{display:block;visibility:hidden}
+#sl{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:linear-gradient(var(--ink),var(--ink)) center/3px 20px no-repeat,linear-gradient(var(--ink),var(--ink)) center/100% 6px no-repeat;cursor:pointer}
+#sl::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:34%;background:#ffc23d;border:4px solid var(--ink)}
+#sl::-moz-range-thumb{width:24px;height:24px;border-radius:34%;background:#ffc23d;border:4px solid var(--ink)}
+.ends{display:flex;justify-content:space-between;font-size:15px;font-weight:600}
 .row svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .row em{width:60px;height:34px;padding:3px;border:3px solid var(--ink);border-radius:17px}
 .row em::before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:var(--ink);transition:transform .15s}
@@ -155,6 +161,8 @@ header{position:relative;width:var(--b);min-width:min(320px,calc(100cqw - 32px))
 <div id="sets" role="dialog" aria-label="Settings" hidden><div class="top"><h2>Settings</h2><button id="sdone">Close</button></div>
 <button class="row" id="snd" role="switch" aria-checked="true"><span>Sound<small id="sns"></small></span><em></em></button>
 <button class="row" id="pal" aria-haspopup="dialog"><span>Themes<small id="pals"></small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<div class="row" id="sens"><label for="sl">Drag sensitivity<small id="sls"></small></label><button id="sld">Use default</button>
+<input type="range" id="sl" min="1" max="1.7" step="0.05"><div class="ends"><span>Slower</span><span>Faster</span></div></div>
 <button class="row" id="rz"><span>Reset scores<small id="rzs" role="status"></small></span><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></button>
 </div>
 <style>
@@ -241,7 +249,8 @@ const SH=[['1',2],['11',3],['1/1',3],['111',4],['1/1/1',4],['1111',3],['1/1/1/1'
 ['10/10/11',2],['01/01/11',2],['11/10/10',2],['11/01/01',2],['100/111',2],['001/111',2],['111/100',2],['111/001',2],
 ['010/111',2],['111/010',2],['10/11/10',2],['01/11/01',2],['110/011',1],['011/110',1],['10/11/01',1],['01/11/10',1]
 ].map(([s,w])=>{const r=s.split('/');return{w,cw:r[0].length,ch:r.length,c:r.flatMap((l,y)=>[...l].flatMap((v,x)=>v==='1'?[[x,y]]:[]))}});
-const FAST=1.35; // block speed relative to the finger
+const FAST=1.35; // default block speed relative to the finger; the slider runs evenly either side of it
+let fast=FAST;
 let topC=0,bestU=0;
 let S,hist=[],best=0,sound=true,drag=null,shown=0;
 
@@ -356,7 +365,7 @@ function apply(){
 
   ['own','light','dark'].forEach(m=>$('m-'+m).setAttribute('aria-pressed',m===mode));
 }
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,best,sound,hist,theme,topC,mode,cus,texs,bestU}))}catch{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,best,sound,hist,theme,topC,mode,cus,texs,bestU,fast}))}catch{}};
 
 const board=$('board');board.innerHTML=R.map(()=>R.map(()=>'<div></div>').join('')).join('');
 const cells=[...board.children];
@@ -414,7 +423,7 @@ function move(e){
   const d=drag,r=d.r,q=r.width/N,p=SH[d.h.s],w=p.cw*q,h=p.ch*q;
   let x=e.clientX-w/2,y=e.clientY-h/2;
   // On touch the block outruns the finger, so a short swipe crosses the board, and it stops at the board's edges
-  if(d.touch){x=Math.min(r.right-w+q*.4,Math.max(r.left-q*.4,x+(e.clientX-d.sx)*(FAST-1)));y=Math.max(r.top-q*.4,e.clientY-h-46+(e.clientY-d.sy)*(FAST-1))}
+  if(d.touch){x=Math.min(r.right-w+q*.4,Math.max(r.left-q*.4,x+(e.clientX-d.sx)*(fast-1)));y=Math.max(r.top-q*.4,e.clientY-h-46+(e.clientY-d.sy)*(fast-1))}
   d.g.style.transform=`translate(${x}px,${y}px)`;
   const fx=(x-r.left)/q,fy=(y-r.top)/q;let at=null,m=.95;
   for(const[a,b]of d.ok){const k=Math.hypot(a-fx,b-fy);if(k<m){m=k;at=[a,b]}}
@@ -454,6 +463,13 @@ $('undo').onclick=undo;
 // Settings holds sound and themes. Closing the theme list goes back to it; picking a theme goes back to the game
 const unset=()=>{$('sets').hidden=true;$($('home').hidden?'set':'set2').focus({preventScroll:true})};
 $('set').onclick=$('set2').onclick=()=>{if(drag)drop(false);rzRow();$('sets').hidden=false;$('sets').scrollTop=0;$('sdone').focus({preventScroll:true})};
+// Drag sensitivity: how far a block moves for each bit of finger movement
+function sens(){
+  const n=Math.round((fast-FAST)/.05);$('sl').value=fast;$('sld').hidden=!n;
+  $('sls').textContent=n?`${Math.abs(n)} ${Math.abs(n)===1?'step':'steps'} ${n>0?'faster':'slower'} than default`:'Default';$('sl').setAttribute('aria-valuetext',$('sls').textContent);
+}
+$('sl').oninput=()=>{fast=+$('sl').value;sens()};$('sl').onchange=save;
+$('sld').onclick=()=>{fast=FAST;sens();save();$('sl').focus({preventScroll:true})};
 // Reset scores asks three times. The buttons swap places and pause for a moment, so quick taps can't run through it
 const ASK=[['Reset scores?','Are you sure you want to do this?','Yes, reset them'],['Are you double sure?','Your highest score and highest combo will be wiped.','Yes, I’m double sure'],['Are you triple sure?','This is the last check. You can’t get them back.','Yes, wipe my scores']];
 let step=0,hold;
@@ -554,10 +570,10 @@ function boot(d){
   const hx=/^#[0-9a-f]{6}$/i,q=d?.cus;if(q&&[q.bg,q.shelf,q.board,...(q.c||[])].every(h=>hx.test(h))&&q.c?.length===6)cus={kind:q.kind==='image'?'image':'colour',bg:q.bg,shelf:q.shelf,board:q.board,c:[...q.c]};
   try{const p=JSON.parse(localStorage.getItem(IMG));if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(p?.src))img={src:p.src,lum:+p.lum||0}}catch{}
   texs={};for(const[k,v]of Object.entries(d?.texs||{}))if(Object.hasOwn(TH,k)&&Object.hasOwn(TN,v))texs[k]=v;
-  mode=['light','dark'].includes(d?.mode)?d.mode:'own';bestU=Math.max(0,Math.floor(+d?.bestU||0));topC=d?.topC??Math.max(S.combo||0,...hist.map(h=>JSON.parse(h).combo||0));
+  mode=['light','dark'].includes(d?.mode)?d.mode:'own';bestU=Math.max(0,Math.floor(+d?.bestU||0));fast=d?.fast>=1&&d.fast<=1.7?+d.fast:FAST;sens();topC=d?.topC??Math.max(S.combo||0,...hist.map(h=>JSON.parse(h).combo||0));
   paint();shown=S.score;draw();if(dead())end();home(d?.home!==false);
 }
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,best,sound,hist,theme,topC,mode,cus,texs,bestU,home:!$('home').hidden}));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,best,sound,hist,theme,topC,mode,cus,texs,bestU,fast,home:!$('home').hidden}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>
@@ -604,11 +620,11 @@ let inApp=false;
 $('uy').onclick=()=>{if(!inApp){$('up').hidden=true;location.href=GET;return}$('uy').textContent='Updating…';$('uy').disabled=true;$('un').hidden=true;location.href='https://appassets.androidplatform.net/update-game'};
 window.appUpdateFailed=()=>{$('uy').disabled=false;$('uy').textContent='Try again';$('un').hidden=false;$('un').textContent='The update didn’t download. Check your internet and try again.'};$('ul').onclick=()=>{$('up').hidden=true};bar.onclick=()=>{$('up').hidden=false};
 // Settings: check for updates by hand. Apps older than 1.5 can't, so they are pointed to the newest app
-$('rz').insertAdjacentHTML('beforebegin','<button class="row" id="uc"><span>Check for updates<small id="us" role="status">You have version '+'1.0'+'</small></span><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2-5l2 2M19 4v5h-5"/></svg></button>');
+$('rz').insertAdjacentHTML('beforebegin','<button class="row" id="uc"><span>Check for updates<small id="us" role="status">You have version '+'1.0.1'+'</small></span><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2-5l2 2M19 4v5h-5"/></svg></button>');
 let old=false,wait;const us=t=>{clearTimeout(wait);$('us').textContent=t};
 $('uc').onclick=()=>{if(old){location.href=GET;return}if(!window.appVersion){old=true;return us('This button needs the newest app. Tap again to get it, and install it over this one to keep your scores.')}
   us('Checking…');wait=setTimeout(()=>us('Couldn’t check. Look at your internet and try again.'),30000);location.href='https://appassets.androidplatform.net/check-update'};
-window.appUpdateQuiet=()=>us('A small fix is ready. It starts next time you open the game.');window.appUpdateNone=()=>us('You’re up to date with version '+'1.0');window.appUpdateOffline=()=>us('Couldn’t check. Look at your internet and try again.');
+window.appUpdateQuiet=()=>us('A small fix is ready. It starts next time you open the game.');window.appUpdateNone=()=>us('You’re up to date with version '+'1.0.1');window.appUpdateOffline=()=>us('Couldn’t check. Look at your internet and try again.');
 window.appBack=()=>{
   if(!$('up').hidden)$('up').hidden=true;else if(!$('sure').hidden)$('sx').click();else if(!cp.hidden)shut();else if(!$('edit').hidden)$('edone').click();else if(!$('themes').hidden)$('done').click();else if(!$('sets').hidden)$('sdone').click();
   else if(!$('cheat').hidden)$('c-no').click();else if($('home').hidden)$('hm').click();else return'exit';return'stay'};
@@ -617,4 +633,4 @@ window.appReady=!!document.querySelector('#board>div')&&!!document.querySelector
 </script>
 </body>
 </html>
-<!--game:9-->
+<!--game:10-->

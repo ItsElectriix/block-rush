@@ -1,7 +1,7 @@
 {
   "code": 6,
-  "game": 9,
-  "loud": 9,
-  "name": "1.0",
-  "notes": "The first full release. Tiny fixes can now arrive quietly, without this message."
+  "game": 10,
+  "loud": 10,
+  "name": "1.0.1",
+  "notes": "New drag sensitivity slider in Settings."
 }
