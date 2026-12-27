@@ -1,5 +1,6 @@
 {
-  "code": 3,
-  "name": "1.2",
-  "notes": "The board is now in the middle of the screen, and the home page counts your undos."
+  "code": 4,
+  "game": 4,
+  "name": "1.3",
+  "notes": "From now on, updates happen inside the app. No more downloading and installing."
 }

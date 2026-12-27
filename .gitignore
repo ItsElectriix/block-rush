@@ -1,2 +1,4 @@
 *.jks
 *.keystore
+*.pem
+*.p12
