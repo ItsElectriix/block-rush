@@ -1,7 +1,7 @@
 {
   "code": 6,
-  "game": 12,
-  "loud": 12,
-  "name": "1.1.1",
-  "notes": "In Hard mode, tap a block to turn it."
+  "game": 13,
+  "loud": 13,
+  "name": "1.1.2",
+  "notes": "New Blocks button on the home page shows every block in each mode."
 }
