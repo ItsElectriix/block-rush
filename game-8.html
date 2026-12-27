@@ -93,6 +93,7 @@ header{position:relative;width:var(--b);min-width:min(320px,calc(100cqw - 32px))
 .seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}.seg button{min-height:44px}.seg [aria-pressed=true]{background:var(--ink);color:var(--shelf)}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:72px;padding:10px 0;border-bottom:2px solid color-mix(in srgb,var(--ink) 18%,transparent);font-size:20px;font-weight:800;text-align:left}
 .top+.row{margin-top:10px}.row small{display:block;font-size:15px;font-weight:600}
+.row:disabled{opacity:.5}
 .row svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .row em{width:60px;height:34px;padding:3px;border:3px solid var(--ink);border-radius:17px}
 .row em::before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:var(--ink);transition:transform .15s}
@@ -154,7 +155,18 @@ header{position:relative;width:var(--b);min-width:min(320px,calc(100cqw - 32px))
 <div id="sets" role="dialog" aria-label="Settings" hidden><div class="top"><h2>Settings</h2><button id="sdone">Close</button></div>
 <button class="row" id="snd" role="switch" aria-checked="true"><span>Sound<small id="sns"></small></span><em></em></button>
 <button class="row" id="pal" aria-haspopup="dialog"><span>Themes<small id="pals"></small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<button class="row" id="rz"><span>Reset scores<small id="rzs" role="status"></small></span><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></button>
 </div>
+<style>
+#sure{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:#000a}
+#sure[hidden]{display:none}
+#sure>div{width:100%;max-width:360px;padding:24px 20px;border-radius:24px;background:#fff;color:#14121a;text-align:center}
+#sure h2{margin:0;font-size:32px;line-height:1.05}#sure p{margin:10px 0 0}#sure p+p{font-size:15px}
+#sure div div{display:flex;flex-direction:column;gap:10px;margin-top:18px}#sure .flip{flex-direction:column-reverse}
+#sure button{min-height:50px;border-radius:25px;font-size:18px;font-weight:800;border:3px solid #14121a}
+#sy{background:#c81e36;color:#fff;border-color:#c81e36!important}#sy:disabled{opacity:.4}#sure :focus-visible{outline-color:#14121a}
+</style>
+<div id="sure" role="alertdialog" aria-labelledby="sh" aria-describedby="sp" hidden><div><h2 id="sh"></h2><p id="sp"></p><p id="sn"></p><div id="sb"><button id="sy"></button><button id="sx">No, keep my scores</button></div></div></div>
 <div id="themes" role="dialog" aria-label="Themes" hidden><div class="top"><h2>Themes</h2><button id="done">Close</button></div><div class="seg" role="group" aria-label="Colour mode"><button id="m-own">Original</button><button id="m-light">Light</button><button id="m-dark">Dark</button></div><h3 id="th3">Block texture for <span id="tn"></span></h3><div class="tx" role="group" aria-labelledby="th3"></div><button id="th-custom"><span class="pv" id="cpv"></span><span>My theme<small>Pick your own colours, or use a photo as the background</small></span></button><div id="list"></div></div>
 <div id="edit" role="dialog" aria-label="My theme" hidden><div class="top"><h2>My theme</h2><button id="edone">Done</button></div>
 <div class="pv" id="epv"></div>
@@ -441,7 +453,19 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 $('undo').onclick=undo;
 // Settings holds sound and themes. Closing the theme list goes back to it; picking a theme goes back to the game
 const unset=()=>{$('sets').hidden=true;$($('home').hidden?'set':'set2').focus({preventScroll:true})};
-$('set').onclick=$('set2').onclick=()=>{if(drag)drop(false);$('sets').hidden=false;$('sets').scrollTop=0;$('sdone').focus({preventScroll:true})};
+$('set').onclick=$('set2').onclick=()=>{if(drag)drop(false);rzRow();$('sets').hidden=false;$('sets').scrollTop=0;$('sdone').focus({preventScroll:true})};
+// Reset scores asks three times. The buttons swap places and pause for a moment, so quick taps can't run through it
+const ASK=[['Reset scores?','Are you sure you want to do this?','Yes, reset them'],['Are you double sure?','Your highest score and highest combo will be wiped.','Yes, I’m double sure'],['Are you triple sure?','This is the last check. You can’t get them back.','Yes, wipe my scores']];
+let step=0,hold;
+const rzRow=t=>{$('rz').disabled=!best&&!topC;$('rzs').textContent=t||(best||topC?`Highest score ${best.toLocaleString()}, highest combo ${topC.toLocaleString()}`:'Nothing to reset')};
+function sure(n){
+  step=n;const[h,p,y]=ASK[n];$('sh').textContent=h;$('sp').textContent=p;$('sy').textContent=y;$('sn').textContent=`Check ${n+1} of 3`;$('sb').className=n===1?'flip':'';
+  $('sy').disabled=true;clearTimeout(hold);hold=setTimeout(()=>$('sy').disabled=false,700);$('sure').hidden=false;$('sx').focus({preventScroll:true});
+}
+const unsure=()=>{clearTimeout(hold);$('sure').hidden=true;($('rz').disabled?$('sdone'):$('rz')).focus({preventScroll:true})};
+$('rz').onclick=()=>sure(0);$('sx').onclick=unsure;
+$('sure').onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();unsure()}};
+$('sy').onclick=()=>{if(step<2)return sure(step+1);best=topC=bestU=0;draw();records();save();rzRow('Your scores have been reset');unsure();beep([392,330,262])};
 $('sdone').onclick=unset;$('sets').onkeydown=e=>{if(e.key==='Escape')unset()};
 const close=()=>{$('themes').hidden=true;unset()},back=()=>{$('themes').hidden=true;$('pal').focus({preventScroll:true})};
 $('pal').onclick=()=>{paint();$('themes').hidden=false;$('themes').scrollTop=0;showTx(rows[0]);$('th-'+theme).focus({preventScroll:true})};
@@ -580,17 +604,17 @@ let inApp=false;
 $('uy').onclick=()=>{if(!inApp){$('up').hidden=true;location.href=GET;return}$('uy').textContent='Updating…';$('uy').disabled=true;$('un').hidden=true;location.href='https://appassets.androidplatform.net/update-game'};
 window.appUpdateFailed=()=>{$('uy').disabled=false;$('uy').textContent='Try again';$('un').hidden=false;$('un').textContent='The update didn’t download. Check your internet and try again.'};$('ul').onclick=()=>{$('up').hidden=true};bar.onclick=()=>{$('up').hidden=false};
 // Settings: check for updates by hand. Apps older than 1.5 can't, so they are pointed to the newest app
-$('sets').insertAdjacentHTML('beforeend','<button class="row" id="uc"><span>Check for updates<small id="us" role="status">You have version '+'1.6'+'</small></span><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2-5l2 2M19 4v5h-5"/></svg></button>');
+$('rz').insertAdjacentHTML('beforebegin','<button class="row" id="uc"><span>Check for updates<small id="us" role="status">You have version '+'1.7'+'</small></span><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2-5l2 2M19 4v5h-5"/></svg></button>');
 let old=false,wait;const us=t=>{clearTimeout(wait);$('us').textContent=t};
 $('uc').onclick=()=>{if(old){location.href=GET;return}if(!window.appVersion){old=true;return us('This button needs the newest app. Tap again to get it, and install it over this one to keep your scores.')}
   us('Checking…');wait=setTimeout(()=>us('Couldn’t check. Look at your internet and try again.'),30000);location.href='https://appassets.androidplatform.net/check-update'};
-window.appUpdateNone=()=>us('You’re up to date with version '+'1.6');window.appUpdateOffline=()=>us('Couldn’t check. Look at your internet and try again.');
+window.appUpdateNone=()=>us('You’re up to date with version '+'1.7');window.appUpdateOffline=()=>us('Couldn’t check. Look at your internet and try again.');
 window.appBack=()=>{
-  if(!$('up').hidden)$('up').hidden=true;else if(!cp.hidden)shut();else if(!$('edit').hidden)$('edone').click();else if(!$('themes').hidden)$('done').click();else if(!$('sets').hidden)$('sdone').click();
+  if(!$('up').hidden)$('up').hidden=true;else if(!$('sure').hidden)$('sx').click();else if(!cp.hidden)shut();else if(!$('edit').hidden)$('edone').click();else if(!$('themes').hidden)$('done').click();else if(!$('sets').hidden)$('sdone').click();
   else if(!$('cheat').hidden)$('c-no').click();else if($('home').hidden)$('hm').click();else return'exit';return'stay'};
 window.appReady=!!document.querySelector('#board>div')&&!!document.querySelector('#rs').textContent;
 }
 </script>
 </body>
 </html>
-<!--game:7-->
+<!--game:8-->

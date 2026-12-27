@@ -1,6 +1,6 @@
 {
   "code": 4,
-  "game": 7,
-  "name": "1.6",
-  "notes": "Tidier home page. Light and dark mode are in Settings, under Themes."
+  "game": 8,
+  "name": "1.7",
+  "notes": "You can now reset your scores in Settings. It asks three times first."
 }
