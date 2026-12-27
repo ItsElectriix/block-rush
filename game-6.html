@@ -8,7 +8,7 @@
 <style>@font-face{font-family:"Baloo 2";font-weight:600;src:url(b600.woff2)}@font-face{font-family:"Baloo 2";font-weight:800;src:url(b800.woff2)}</style>
 <style>
 :root{color-scheme:light;--bg:#ff8a6e;--ink:#3a1238;--shelf:#ffd59b;--board:#3a1238;--hole:#522150;--r:34%;--eye:#2b1030;--ew:#fff;--sh:#3a123840;--sh2:#3a123855;--go:#ffc23d;--goi:#2b1030;--yes:#ffc23d;--ov:#2b1030ee;--ink2:var(--ink)}
-#low,#themes,#edit,#again{--ink:var(--ink2);color:var(--ink)}
+#low,#themes,#edit,#sets,#again{--ink:var(--ink2);color:var(--ink)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.3 "Baloo 2",ui-rounded,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -31,7 +31,7 @@ header{position:relative;width:var(--b);min-width:min(320px,calc(100cqw - 32px))
 .tools button:disabled{opacity:.35}
 .tools svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .dk .moon,#mode:not(.dk) .sun{display:none}
-.off .wave{display:none}.on .mute{display:none}
+
 #score{font-size:52px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .sc{position:relative}#su{position:absolute;top:100%;left:0;margin-top:3px;font-size:15px;line-height:1.2;white-space:nowrap}#su[hidden]{display:none}
 .best{text-align:right;line-height:1.15}.best b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
@@ -41,9 +41,8 @@ header{position:relative;width:var(--b);min-width:min(320px,calc(100cqw - 32px))
 <h2 class="nm">Block Rush</h2>
 <div class="tools">
 <button id="hm" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button>
-<button id="pal" aria-label="Themes" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c2 0 2.300-1.500 1.500-2.700-.9-1.500 0-3.300 1.900-3.300H18c2 0 3-1.400 3-3.500C21 6.500 17 3 12 3zM7.500 12v.01M9.500 7.800v.01M14.500 7.800v.01"/></svg></button>
+<button id="set" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button>
 <button id="undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-2"/></svg></button>
-<button id="snd" class="on" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path class="wave" d="M17 8.5a5 5 0 010 7"/><path class="mute" d="M17 10l4 4M21 10l-4 4"/></svg></button>
 <button id="new" aria-label="New game"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2-5l2 2M19 4v5h-5"/></svg></button>
 </div>
 <div class="sc"><div id="score" aria-live="polite">0</div><small id="su" hidden></small></div>
@@ -85,14 +84,20 @@ header{position:relative;width:var(--b);min-width:min(320px,calc(100cqw - 32px))
 <div class="shelf"><div id="tray"></div></div>
 
 <style>
-#themes,#edit{position:absolute;inset:0;z-index:6;background:var(--shelf);overflow-y:auto;padding:12px 16px 24px}
-#themes[hidden],#edit[hidden],#edit [hidden]{display:none!important}
-#themes>*,#edit>*{max-width:640px;margin-inline:auto}
+#themes,#edit,#sets{position:absolute;inset:0;z-index:6;background:var(--shelf);overflow-y:auto;padding:12px 16px 24px}
+#themes[hidden],#sets[hidden],#edit[hidden],#edit [hidden]{display:none!important}
+#themes>*,#edit>*,#sets>*{max-width:640px;margin-inline:auto}
 .top{display:flex;justify-content:space-between;align-items:center}
 .top h2{font-size:32px;line-height:1.05;margin:0}
 .top button{min-height:44px;padding:4px 20px;border-radius:22px;background:var(--ink);color:var(--shelf)}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;border:2px solid var(--ink);border-radius:24px;overflow:hidden}
 .seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}.seg button{min-height:44px}.seg [aria-pressed=true]{background:var(--ink);color:var(--shelf)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:72px;padding:10px 0;border-bottom:2px solid color-mix(in srgb,var(--ink) 18%,transparent);font-size:20px;font-weight:800;text-align:left}
+.top+.row{margin-top:10px}.row small{display:block;font-size:15px;font-weight:600}
+.row svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.row em{width:60px;height:34px;padding:3px;border:3px solid var(--ink);border-radius:17px}
+.row em::before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:var(--ink);transition:transform .15s}
+[aria-checked=true] em{background:var(--ink)}[aria-checked=true] em::before{background:var(--shelf);transform:translateX(26px)}
 #th-custom{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;width:100%;margin-top:14px;padding:0;text-align:left;font-size:17px}
 #th-custom .pv{width:150px}#th-custom small{display:block;font-size:14px}
 #th-custom[aria-pressed=true] .pv{box-shadow:0 0 0 3px var(--shelf),0 0 0 7px var(--ink)}
@@ -141,12 +146,16 @@ header{position:relative;width:var(--b);min-width:min(320px,calc(100cqw - 32px))
 </style>
 <main id="home">
 <div id="hero"><svg class="sky" viewBox="0 0 400 800" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
-<div class="tools"><button id="mode"><svg viewBox="0 0 24 24"><path class="moon" d="M20 14.500A8.500 8.500 0 119.500 4a7 7 0 0010.500 10.500z"/><path class="sun" d="M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M19 5l-1.400 1.400M6.400 17.600L5 19"/></svg></button><button id="pal2" aria-label="Themes" aria-haspopup="dialog"></button><button id="snd2" aria-label="Sound"></button></div>
+<div class="tools"><button id="mode"><svg viewBox="0 0 24 24"><path class="moon" d="M20 14.500A8.500 8.500 0 119.500 4a7 7 0 0010.500 10.500z"/><path class="sun" d="M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M19 5l-1.400 1.400M6.400 17.600L5 19"/></svg></button><button id="set2" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button></div>
 <h1 id="logo" role="img" aria-label="Block Rush"></h1>
 <div class="go2"><button id="play">Play</button><button id="again" hidden>New game</button></div></div>
 <div id="low">
 <dl class="rec"><div><dt>Highest score</dt><dd id="rs">0</dd><dd class="un" id="ru" hidden></dd></div><div><dt>Highest combo</dt><dd id="rc">0</dd></div></dl>
 </div></main>
+<div id="sets" role="dialog" aria-label="Settings" hidden><div class="top"><h2>Settings</h2><button id="sdone">Close</button></div>
+<button class="row" id="snd" role="switch" aria-checked="true"><span>Sound<small id="sns"></small></span><em></em></button>
+<button class="row" id="pal" aria-haspopup="dialog"><span>Themes<small id="pals"></small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
 <div id="themes" role="dialog" aria-label="Themes" hidden><div class="top"><h2>Themes</h2><button id="done">Close</button></div><div class="seg" role="group" aria-label="Colour mode"><button id="m-own">Original</button><button id="m-light">Light</button><button id="m-dark">Dark</button></div><h3 id="th3">Block texture for <span id="tn"></span></h3><div class="tx" role="group" aria-labelledby="th3"></div><button id="th-custom"><span class="pv" id="cpv"></span><span>My theme<small>Pick your own colours, or use a photo as the background</small></span></button><div id="list"></div></div>
 <div id="edit" role="dialog" aria-label="My theme" hidden><div class="top"><h2>My theme</h2><button id="edone">Done</button></div>
 <div class="pv" id="epv"></div>
@@ -330,7 +339,7 @@ function apply(){
   document.querySelectorAll('.sky').forEach(e=>{e.innerHTML=look(theme).art;e.style.backgroundImage=look(theme).pic||''});
   const dk=isDark(theme),bw=theme==='mono',own=theme==='custom',put1=(n,v,on=bw)=>on?document.documentElement.style.setProperty(n,v):document.documentElement.style.removeProperty(n);
   put1('--sh','#00000040');put1('--sh2','#00000055');put1('--yes','#ffffff');put1('--ov','#0d0d0dee');put1('--go',own?cus.c[1]:dk?'#ffffff':'#0d0d0d',bw||own);put1('--goi',own?inkOn(cus.c[1]):dk?'#0d0d0d':'#ffffff',bw||own);put1('--ink2',inkOn(cus.shelf),own);
-  document.querySelectorAll('.tx button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===tkey(theme)));$('tn').textContent=TH[theme][0];
+  document.querySelectorAll('.tx button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===tkey(theme)));$('tn').textContent=$('pals').textContent=TH[theme][0];
   $('mode').hidden=own;$('th-custom').setAttribute('aria-pressed',own);
   ['cpv','epv'].forEach(i=>{$(i).style.cssText=css('custom');$(i).innerHTML=pv('custom')});
 $('mode').className=dk?'dk':'';$('mode').setAttribute('aria-label',dk?'Switch to light mode':'Switch to dark mode');
@@ -347,7 +356,7 @@ function draw(){
   cells.forEach((c,i)=>{c.innerHTML=S.b[i]?tile(S.b[i]):''});
   [...$('tray').children].forEach((t,i)=>{const h=S.hand[i];t.innerHTML=h?piece(h):'';t.disabled=!h;t.className=h&&!spots(S.b,SH[h.s]).length?'stuck':'';t.setAttribute('aria-label',h?`Block ${i+1}, ${SH[h.s].cw} wide, ${SH[h.s].ch} tall`:'Empty')});
   $('best').textContent=best.toLocaleString();$('bl').textContent=S.cheat?'Cheater! Best':'Best';$('undo').disabled=!hist.length;
-  $('snd').className=sound?'on':'off';$('snd').setAttribute('aria-pressed',sound);$('snd2').className=$('snd').className;$('snd2').setAttribute('aria-pressed',sound);
+  $('snd').setAttribute('aria-checked',sound);$('sns').textContent=sound?'On':'Off';
   undoText('su',S.undos||0);count();
 }
 let raf,prank=0;function count(){if(prank)return;cancelAnimationFrame(raf);const d=S.score-shown;shown=Math.abs(d)<2||d<0?S.score:shown+Math.ceil(d/4);$('score').textContent=shown.toLocaleString();if(shown!==S.score)raf=requestAnimationFrame(count)}
@@ -428,12 +437,16 @@ for(let i=0;i<3;i++){
   });
   t.addEventListener('blur',()=>{if(drag?.key&&drag.i===i)drop(false)});
 }
-document.addEventListener('touchmove',e=>{if(!e.target.closest?.('#themes,#home,#edit,#cp,#up'))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(!e.target.closest?.('#themes,#home,#edit,#sets,#cp,#up'))e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 $('undo').onclick=undo;
-const close=()=>{$('themes').hidden=true;$($('home').hidden?'pal':'pal2').focus({preventScroll:true})};
-$('pal').onclick=$('pal2').onclick=()=>{paint();$('themes').hidden=false;$('themes').scrollTop=0;showTx(rows[0]);$('th-'+theme).focus({preventScroll:true})};
-$('done').onclick=close;
+// Settings holds sound and themes. Closing the theme list goes back to it; picking a theme goes back to the game
+const unset=()=>{$('sets').hidden=true;$($('home').hidden?'set':'set2').focus({preventScroll:true})};
+$('set').onclick=$('set2').onclick=()=>{if(drag)drop(false);$('sets').hidden=false;$('sets').scrollTop=0;$('sdone').focus({preventScroll:true})};
+$('sdone').onclick=unset;$('sets').onkeydown=e=>{if(e.key==='Escape')unset()};
+const close=()=>{$('themes').hidden=true;unset()},back=()=>{$('themes').hidden=true;$('pal').focus({preventScroll:true})};
+$('pal').onclick=()=>{paint();$('themes').hidden=false;$('themes').scrollTop=0;showTx(rows[0]);$('th-'+theme).focus({preventScroll:true})};
+$('done').onclick=back;
 // Texture choices, shown in the theme list and in My theme; a choice belongs to the theme in use
 const rows=[...document.querySelectorAll('.tx')],showTx=e=>{const b=e.querySelector('[aria-pressed=true]');if(b)e.scrollLeft=b.offsetLeft-e.offsetLeft-60};
 rows.forEach((e,n)=>{e.innerHTML=Object.keys(TN).map((x,i)=>`<button data-x="${x}"><i class="t" style="--c:${COL[i%6]};--tex:${turl[x]}"></i>${TN[x]}</button>`).join('');
@@ -476,13 +489,13 @@ $('file').onchange=async e=>{
 const setMode=m=>{mode=m;paint();save()};
 $('mode').onclick=()=>setMode(isDark(theme)?'light':'dark');
 ['own','light','dark'].forEach(m=>$('m-'+m).onclick=()=>setMode(m));
-$('themes').onkeydown=e=>{if(e.key==='Escape')close()};
+$('themes').onkeydown=e=>{if(e.key==='Escape')back()};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.k;paint();save();beep([392,523]);close()};
-$('snd').onclick=$('snd2').onclick=()=>{sound=!sound;draw();save();beep([523])};
+$('snd').onclick=()=>{sound=!sound;draw();save();beep([523])};
 $('new').onclick=()=>{if(!S.score||dead())return start();ask('Start again?','This game will be lost.','New game','Keep playing',start,shut)};
 
 // Home page: logo spelled in 3 x 5 letters, one block colour each
-$('pal2').innerHTML=$('pal').innerHTML;$('snd2').innerHTML=$('snd').innerHTML;
+
 const GL={B:'110101110101110',L:'100100100100111',O:'111101101101111',C:'111100100100111',K:'101101110101101',R:'110101110101101',U:'101101101101111',S:'111100111001111',H:'101101111101101'};
 $('logo').innerHTML=[['BLOCK',0,0],['RUSH',2,6]].flatMap(([w,x0,y0],q)=>[...w].flatMap((ch,k)=>[...GL[ch]].map((v,i)=>v==='1'?`<i class="t" style="--c:${COL[(k+q*5)%6]};grid-area:${y0+(i/3|0)+1}/${x0+k*4+i%3+1}"></i>`:''))).join('')+'<i style="grid-area:6/1"></i>';
 function home(on){
@@ -564,16 +577,22 @@ const $=i=>document.getElementById(i);
 // The app calls this when a newer version is out: a pop-up once per launch, and a button that stays on the home page
 const GET='https://github.com/ItsElectriix/block-rush/raw/main/BlockRush.apk',bar=document.createElement('button');
 bar.id='upb';bar.hidden=true;bar.textContent='Update needed: tap to get it';$('logo').before(bar);
-window.appUpdate=(name,notes,inside)=>{inApp=!!inside;$('uy').disabled=false;$('uy').textContent='Update now';$('uv').textContent=`Block Rush ${name} is ready. Your scores and themes will be kept.`;$('un').textContent=notes;$('un').hidden=!notes;bar.hidden=false;$('up').hidden=false};
+window.appUpdate=(name,notes,inside)=>{us(`Version ${name} is ready`);inApp=!!inside;$('uy').disabled=false;$('uy').textContent='Update now';$('uv').textContent=`Block Rush ${name} is ready. Your scores and themes will be kept.`;$('un').textContent=notes;$('un').hidden=!notes;bar.hidden=false;$('up').hidden=false};
 let inApp=false;
 $('uy').onclick=()=>{if(!inApp){$('up').hidden=true;location.href=GET;return}$('uy').textContent='Updating…';$('uy').disabled=true;$('un').hidden=true;location.href='https://appassets.androidplatform.net/update-game'};
 window.appUpdateFailed=()=>{$('uy').disabled=false;$('uy').textContent='Try again';$('un').hidden=false;$('un').textContent='The update didn’t download. Check your internet and try again.'};$('ul').onclick=()=>{$('up').hidden=true};bar.onclick=()=>{$('up').hidden=false};
+// Settings: check for updates by hand. Apps older than 1.5 can't, so they are pointed to the newest app
+$('sets').insertAdjacentHTML('beforeend','<button class="row" id="uc"><span>Check for updates<small id="us" role="status">You have version '+'1.5'+'</small></span><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2-5l2 2M19 4v5h-5"/></svg></button>');
+let old=false,wait;const us=t=>{clearTimeout(wait);$('us').textContent=t};
+$('uc').onclick=()=>{if(old){location.href=GET;return}if(!window.appVersion){old=true;return us('This button needs the newest app. Tap again to get it, and install it over this one to keep your scores.')}
+  us('Checking…');wait=setTimeout(()=>us('Couldn’t check. Look at your internet and try again.'),30000);location.href='https://appassets.androidplatform.net/check-update'};
+window.appUpdateNone=()=>us('You’re up to date with version '+'1.5');window.appUpdateOffline=()=>us('Couldn’t check. Look at your internet and try again.');
 window.appBack=()=>{
-  if(!$('up').hidden)$('up').hidden=true;else if(!cp.hidden)shut();else if(!$('edit').hidden)$('edone').click();else if(!$('themes').hidden)$('done').click();
+  if(!$('up').hidden)$('up').hidden=true;else if(!cp.hidden)shut();else if(!$('edit').hidden)$('edone').click();else if(!$('themes').hidden)$('done').click();else if(!$('sets').hidden)$('sdone').click();
   else if(!$('cheat').hidden)$('c-no').click();else if($('home').hidden)$('hm').click();else return'exit';return'stay'};
 window.appReady=!!document.querySelector('#board>div')&&!!document.querySelector('#rs').textContent;
 }
 </script>
 </body>
 </html>
-<!--game:5-->
+<!--game:6-->

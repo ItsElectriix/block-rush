@@ -1,6 +1,6 @@
 {
   "code": 4,
-  "game": 5,
-  "name": "1.4",
-  "notes": "Undos now show under your score, and the board is a little higher."
+  "game": 6,
+  "name": "1.5",
+  "notes": "New settings page with sound, themes and a button to check for updates."
 }
