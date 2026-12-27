@@ -1,6 +1,6 @@
 {
   "code": 4,
-  "game": 4,
-  "name": "1.3",
-  "notes": "From now on, updates happen inside the app. No more downloading and installing."
+  "game": 5,
+  "name": "1.4",
+  "notes": "Undos now show under your score, and the board is a little higher."
 }
