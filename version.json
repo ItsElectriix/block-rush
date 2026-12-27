@@ -1,7 +1,7 @@
 {
   "code": 6,
-  "game": 15,
-  "loud": 15,
-  "name": "1.1.4",
-  "notes": "Hard mode now has limited turns: start with 5 and earn one every 5 combos. Fixed blocks flashing in the top left."
+  "game": 16,
+  "loud": 16,
+  "name": "1.1.5",
+  "notes": "Hard mode: earn a turn for every 5 lines you clear. Games now end properly when you run out of turns and nothing fits."
 }

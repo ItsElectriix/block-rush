@@ -281,7 +281,7 @@ const SH=[['1',2],['11',3],['1/1',3],['111',4],['1/1/1',4],['1111',3],['1/1/1/1'
 ].map(([s,w,hard=0])=>{const r=s.split('/');return{w:{easy:s.includes('0')?0:w,normal:w,hard:w?hard||1:hard*6},cw:r[0].length,ch:r.length,c:r.flatMap((l,y)=>[...l].flatMap((v,x)=>v==='1'?[[x,y]]:[]))}});
 // Hard mode: NEXT[s] is shape s after a quarter turn clockwise
 const id=c=>c.map(p=>p.join()).sort().join(' '),IDS=SH.map(p=>id(p.c)),NEXT=SH.map((p,s)=>{const t=IDS.indexOf(id(p.c.map(([x,y])=>[p.ch-1-y,x])));return t<0?s:t});
-// Turns are limited: a Hard game starts with TURNS, each quarter turn uses one, and every 5th combo in a row earns one
+// Turns are limited: a Hard game starts with TURNS, each quarter turn uses one, and every EARN lines cleared earns one, however many go at once
 const TURNS=5,EARN=5,left=()=>S.turns??TURNS;
 const turns=s=>gm!=='hard'?[s]:[s,NEXT[s],NEXT[NEXT[s]],NEXT[NEXT[NEXT[s]]]].slice(0,left()+1);
 const FAST=1.35; // default block speed relative to the finger; the slider runs evenly either side of it
@@ -416,7 +416,7 @@ function draw(){
   [...$('tray').children].forEach((t,i)=>{const h=S.hand[i];t.innerHTML=h?piece(h):'';t.disabled=!h;t.className=h&&!spots(S.b,SH[h.s]).length?'stuck':'';t.setAttribute('aria-label',h?`Block ${i+1}, ${SH[h.s].cw} wide, ${SH[h.s].ch} tall${gm==='hard'?', tap or press R to turn':''}`:'Empty')});
   $('best').textContent=best.toLocaleString();$('bl').textContent=S.cheat?'Cheater! Best':GM[gm][0]+' best';$('undo').disabled=!hist.length;
   $('snd').setAttribute('aria-checked',sound);$('sns').textContent=sound?'On':'Off';
-  const n=left();$('tip').hidden=gm!=='hard';$('tn2').textContent=n===1?'1 turn left':n?`${n} turns left`:'No turns left';$('tt').textContent=n?'Tap a block to turn it':`Reach a combo of ${(Math.floor(S.combo/EARN)+1)*EARN} to earn one`;undoText('su',S.undos||0);count();
+  const n=left();$('tip').hidden=gm!=='hard';$('tn2').textContent=n===1?'1 turn left':n?`${n} turns left`:'No turns left';const go=EARN-(S.lines||0)%EARN,ls=`${go} more ${go===1?'line':'lines'}`;$('tt').textContent=n?`Tap a block to turn it. ${ls} for another`:`Clear ${ls} to earn one`;undoText('su',S.undos||0);count();
 }
 let raf,prank=0;function count(){if(prank)return;cancelAnimationFrame(raf);const d=S.score-shown;shown=Math.abs(d)<2||d<0?S.score:shown+Math.ceil(d/4);$('score').textContent=shown.toLocaleString();if(shown!==S.score)raf=requestAnimationFrame(count)}
 
@@ -435,7 +435,8 @@ function place(i,X,Y){
   // Every clear raises the combo; it ends only after a whole set of three without a clear
   if(n){S.combo++;S.hit=1;const pts=10*n*n*S.combo;S.score+=pts;text=(S.combo>1?`Combo ${S.combo}  `:'')+`+${pts}`;
     if(b.every(v=>!v)){S.score+=300;text='Board clear! +300'}
-    if(gm==='hard'&&S.combo%EARN===0){S.turns=left()+1;text+=' +1\u00a0turn'}
+    const was=S.lines||0;S.lines=was+n;const more=Math.floor(S.lines/EARN)-Math.floor(was/EARN);
+    if(gm==='hard'&&more){S.turns=left()+more;text+=` +${more}\u00a0turn${more>1?'s':''}`}
   }
   if(S.hand.every(x=>!x)){if(S.hit===0)S.combo=0;S.hit=0;S.hand=deal(S.b)}
   if(!S.cheat){if(S.score>best)bestU=S.undos||0;best=Math.max(best,S.score);topC=Math.max(topC,S.combo)}
@@ -463,7 +464,9 @@ function turn(i){
   const h=S.hand[i];if(gm!=='hard'||!h||drag)return;
   if(NEXT[h.s]===h.s)return; // looks the same every way round, so it costs nothing
   if(!left()){beep([150],'sine');const t=$('tip');t.classList.remove('no');void t.offsetWidth;t.classList.add('no');return}
-  S.turns=left()-1;h.s=NEXT[h.s];draw();save();beep([494],'sine');$('tray').children[i].firstChild?.classList.add('turn');
+  S.turns=left()-1;h.s=NEXT[h.s];draw();save();
+  if(dead())setTimeout(end,350); // that was the last turn and nothing fits this way round
+ beep([494],'sine');$('tray').children[i].firstChild?.classList.add('turn');
 }
 function move(e){
   // A press only becomes a drag once it moves, so a tap never drops a block; in Hard a tap turns it instead
@@ -630,7 +633,7 @@ function info(m){
   if(m==='hard'){const seen=new Set();L=L.filter(s=>{if(seen.has(s))return false;let t=s;do{seen.add(t);t=NEXT[t]}while(t!==s);return true})}
   L.sort((a,b)=>SH[a].c.length-SH[b].c.length||SH[a].cw-SH[b].cw);
   Object.keys(GM).forEach(k=>$('i-'+k).setAttribute('aria-pressed',k===m));
-  $('it').textContent=m==='hard'?`${L.length} shapes: everything from Easy and Normal, plus weird ones. Tap a block to turn it. You start with ${TURNS} turns, and every ${EARN} combos in a row earns another.`:`${L.length} blocks. ${GM[m][1]}. They come exactly as shown and don’t turn.`;
+  $('it').textContent=m==='hard'?`${L.length} shapes: everything from Easy and Normal, plus weird ones. Tap a block to turn it. You start with ${TURNS} turns, and earn another for every ${EARN} lines you clear.`:`${L.length} blocks. ${GM[m][1]}. They come exactly as shown and don’t turn.`;
   $('ig').innerHTML=L.map((s,k)=>`<div>${piece({s,c:k%COL.length,e:-1})}</div>`).join('');
 }
 Object.keys(GM).forEach(m=>$('i-'+m).onclick=()=>info(m));
@@ -697,11 +700,11 @@ let inApp=false;
 $('uy').onclick=()=>{if(!inApp){$('up').hidden=true;location.href=GET;return}$('uy').textContent='Updating…';$('uy').disabled=true;$('un').hidden=true;location.href='https://appassets.androidplatform.net/update-game'};
 window.appUpdateFailed=()=>{$('uy').disabled=false;$('uy').textContent='Try again';$('un').hidden=false;$('un').textContent='The update didn’t download. Check your internet and try again.'};$('ul').onclick=()=>{$('up').hidden=true};bar.onclick=()=>{$('up').hidden=false};
 // Settings: check for updates by hand. Apps older than 1.5 can't, so they are pointed to the newest app
-$('rz').insertAdjacentHTML('beforebegin','<button class="row" id="uc"><span>Check for updates<small id="us" role="status">You have version '+'1.1.4'+'</small></span><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2-5l2 2M19 4v5h-5"/></svg></button>');
+$('rz').insertAdjacentHTML('beforebegin','<button class="row" id="uc"><span>Check for updates<small id="us" role="status">You have version '+'1.1.5'+'</small></span><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2-5l2 2M19 4v5h-5"/></svg></button>');
 let old=false,wait;const us=t=>{clearTimeout(wait);$('us').textContent=t};
 $('uc').onclick=()=>{if(old){location.href=GET;return}if(!window.appVersion){old=true;return us('This button needs the newest app. Tap again to get it, and install it over this one to keep your scores.')}
   us('Checking…');wait=setTimeout(()=>us('Couldn’t check. Look at your internet and try again.'),30000);location.href='https://appassets.androidplatform.net/check-update'};
-window.appUpdateQuiet=()=>us('A small fix is ready. It starts next time you open the game.');window.appUpdateNone=()=>us('You’re up to date with version '+'1.1.4');window.appUpdateOffline=()=>us('Couldn’t check. Look at your internet and try again.');
+window.appUpdateQuiet=()=>us('A small fix is ready. It starts next time you open the game.');window.appUpdateNone=()=>us('You’re up to date with version '+'1.1.5');window.appUpdateOffline=()=>us('Couldn’t check. Look at your internet and try again.');
 window.appBack=()=>{
   if(!$('up').hidden)$('up').hidden=true;else if(!$('sure').hidden)$('sx').click();else if(!cp.hidden)shut();else if(!$('edit').hidden)$('edone').click();else if(!$('themes').hidden)$('done').click();else if(!$('sets').hidden)$('sdone').click();else if(!$('info').hidden)$('idone').click();
   else if(!$('cheat').hidden)$('c-no').click();else if($('home').hidden)$('hm').click();else return'exit';return'stay'};
@@ -710,4 +713,4 @@ window.appReady=!!document.querySelector('#board>div')&&!!document.querySelector
 </script>
 </body>
 </html>
-<!--game:15-->
+<!--game:16-->
