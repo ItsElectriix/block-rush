@@ -1,6 +1,6 @@
 {
   "code": 4,
-  "game": 6,
-  "name": "1.5",
-  "notes": "New settings page with sound, themes and a button to check for updates."
+  "game": 7,
+  "name": "1.6",
+  "notes": "Tidier home page. Light and dark mode are in Settings, under Themes."
 }

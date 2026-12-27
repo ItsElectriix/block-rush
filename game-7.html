@@ -30,7 +30,6 @@ header{position:relative;width:var(--b);min-width:min(320px,calc(100cqw - 32px))
 .tools button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
 .tools button:disabled{opacity:.35}
 .tools svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.dk .moon,#mode:not(.dk) .sun{display:none}
 
 #score{font-size:52px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .sc{position:relative}#su{position:absolute;top:100%;left:0;margin-top:3px;font-size:15px;line-height:1.2;white-space:nowrap}#su[hidden]{display:none}
@@ -146,7 +145,7 @@ header{position:relative;width:var(--b);min-width:min(320px,calc(100cqw - 32px))
 </style>
 <main id="home">
 <div id="hero"><svg class="sky" viewBox="0 0 400 800" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
-<div class="tools"><button id="mode"><svg viewBox="0 0 24 24"><path class="moon" d="M20 14.500A8.500 8.500 0 119.500 4a7 7 0 0010.500 10.500z"/><path class="sun" d="M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M19 5l-1.400 1.400M6.400 17.600L5 19"/></svg></button><button id="set2" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button></div>
+<div class="tools"><button id="set2" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button></div>
 <h1 id="logo" role="img" aria-label="Block Rush"></h1>
 <div class="go2"><button id="play">Play</button><button id="again" hidden>New game</button></div></div>
 <div id="low">
@@ -340,9 +339,9 @@ function apply(){
   const dk=isDark(theme),bw=theme==='mono',own=theme==='custom',put1=(n,v,on=bw)=>on?document.documentElement.style.setProperty(n,v):document.documentElement.style.removeProperty(n);
   put1('--sh','#00000040');put1('--sh2','#00000055');put1('--yes','#ffffff');put1('--ov','#0d0d0dee');put1('--go',own?cus.c[1]:dk?'#ffffff':'#0d0d0d',bw||own);put1('--goi',own?inkOn(cus.c[1]):dk?'#0d0d0d':'#ffffff',bw||own);put1('--ink2',inkOn(cus.shelf),own);
   document.querySelectorAll('.tx button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===tkey(theme)));$('tn').textContent=$('pals').textContent=TH[theme][0];
-  $('mode').hidden=own;$('th-custom').setAttribute('aria-pressed',own);
+  $('th-custom').setAttribute('aria-pressed',own);
   ['cpv','epv'].forEach(i=>{$(i).style.cssText=css('custom');$(i).innerHTML=pv('custom')});
-$('mode').className=dk?'dk':'';$('mode').setAttribute('aria-label',dk?'Switch to light mode':'Switch to dark mode');
+
   ['own','light','dark'].forEach(m=>$('m-'+m).setAttribute('aria-pressed',m===mode));
 }
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,best,sound,hist,theme,topC,mode,cus,texs,bestU}))}catch{}};
@@ -487,7 +486,6 @@ $('file').onchange=async e=>{
   URL.revokeObjectURL(url);
 };
 const setMode=m=>{mode=m;paint();save()};
-$('mode').onclick=()=>setMode(isDark(theme)?'light':'dark');
 ['own','light','dark'].forEach(m=>$('m-'+m).onclick=()=>setMode(m));
 $('themes').onkeydown=e=>{if(e.key==='Escape')back()};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.k;paint();save();beep([392,523]);close()};
@@ -582,11 +580,11 @@ let inApp=false;
 $('uy').onclick=()=>{if(!inApp){$('up').hidden=true;location.href=GET;return}$('uy').textContent='Updating…';$('uy').disabled=true;$('un').hidden=true;location.href='https://appassets.androidplatform.net/update-game'};
 window.appUpdateFailed=()=>{$('uy').disabled=false;$('uy').textContent='Try again';$('un').hidden=false;$('un').textContent='The update didn’t download. Check your internet and try again.'};$('ul').onclick=()=>{$('up').hidden=true};bar.onclick=()=>{$('up').hidden=false};
 // Settings: check for updates by hand. Apps older than 1.5 can't, so they are pointed to the newest app
-$('sets').insertAdjacentHTML('beforeend','<button class="row" id="uc"><span>Check for updates<small id="us" role="status">You have version '+'1.5'+'</small></span><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2-5l2 2M19 4v5h-5"/></svg></button>');
+$('sets').insertAdjacentHTML('beforeend','<button class="row" id="uc"><span>Check for updates<small id="us" role="status">You have version '+'1.6'+'</small></span><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2-5l2 2M19 4v5h-5"/></svg></button>');
 let old=false,wait;const us=t=>{clearTimeout(wait);$('us').textContent=t};
 $('uc').onclick=()=>{if(old){location.href=GET;return}if(!window.appVersion){old=true;return us('This button needs the newest app. Tap again to get it, and install it over this one to keep your scores.')}
   us('Checking…');wait=setTimeout(()=>us('Couldn’t check. Look at your internet and try again.'),30000);location.href='https://appassets.androidplatform.net/check-update'};
-window.appUpdateNone=()=>us('You’re up to date with version '+'1.5');window.appUpdateOffline=()=>us('Couldn’t check. Look at your internet and try again.');
+window.appUpdateNone=()=>us('You’re up to date with version '+'1.6');window.appUpdateOffline=()=>us('Couldn’t check. Look at your internet and try again.');
 window.appBack=()=>{
   if(!$('up').hidden)$('up').hidden=true;else if(!cp.hidden)shut();else if(!$('edit').hidden)$('edone').click();else if(!$('themes').hidden)$('done').click();else if(!$('sets').hidden)$('sdone').click();
   else if(!$('cheat').hidden)$('c-no').click();else if($('home').hidden)$('hm').click();else return'exit';return'stay'};
@@ -595,4 +593,4 @@ window.appReady=!!document.querySelector('#board>div')&&!!document.querySelector
 </script>
 </body>
 </html>
-<!--game:6-->
+<!--game:7-->
