@@ -1,11 +1,11 @@
 {
-  "tag": "v1.7-alpha",
-  "title": "Block Rush 1.7 Alpha",
-  "alpha": true,
+  "tag": "v1.0",
+  "title": "Block Rush 1.0",
+  "alpha": false,
   "notes": [
-    "The last test version before 1.0",
-    "16 themes with block textures, light and dark mode, and My theme with your own colours or photo",
-    "Settings page with sound, themes, check for updates and reset scores",
-    "Updates happen inside the app and keep your scores"
+    "The first full release",
+    "Tiny fixes can now arrive quietly, with no pop-up",
+    "Everything from the 1.7 Alpha test version",
+    "Already have the app? Install this over it. Don't uninstall first, or your scores will be wiped"
   ]
 }

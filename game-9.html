@@ -604,11 +604,11 @@ let inApp=false;
 $('uy').onclick=()=>{if(!inApp){$('up').hidden=true;location.href=GET;return}$('uy').textContent='Updating…';$('uy').disabled=true;$('un').hidden=true;location.href='https://appassets.androidplatform.net/update-game'};
 window.appUpdateFailed=()=>{$('uy').disabled=false;$('uy').textContent='Try again';$('un').hidden=false;$('un').textContent='The update didn’t download. Check your internet and try again.'};$('ul').onclick=()=>{$('up').hidden=true};bar.onclick=()=>{$('up').hidden=false};
 // Settings: check for updates by hand. Apps older than 1.5 can't, so they are pointed to the newest app
-$('rz').insertAdjacentHTML('beforebegin','<button class="row" id="uc"><span>Check for updates<small id="us" role="status">You have version '+'1.7'+'</small></span><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2-5l2 2M19 4v5h-5"/></svg></button>');
+$('rz').insertAdjacentHTML('beforebegin','<button class="row" id="uc"><span>Check for updates<small id="us" role="status">You have version '+'1.0'+'</small></span><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2-5l2 2M19 4v5h-5"/></svg></button>');
 let old=false,wait;const us=t=>{clearTimeout(wait);$('us').textContent=t};
 $('uc').onclick=()=>{if(old){location.href=GET;return}if(!window.appVersion){old=true;return us('This button needs the newest app. Tap again to get it, and install it over this one to keep your scores.')}
   us('Checking…');wait=setTimeout(()=>us('Couldn’t check. Look at your internet and try again.'),30000);location.href='https://appassets.androidplatform.net/check-update'};
-window.appUpdateNone=()=>us('You’re up to date with version '+'1.7');window.appUpdateOffline=()=>us('Couldn’t check. Look at your internet and try again.');
+window.appUpdateQuiet=()=>us('A small fix is ready. It starts next time you open the game.');window.appUpdateNone=()=>us('You’re up to date with version '+'1.0');window.appUpdateOffline=()=>us('Couldn’t check. Look at your internet and try again.');
 window.appBack=()=>{
   if(!$('up').hidden)$('up').hidden=true;else if(!$('sure').hidden)$('sx').click();else if(!cp.hidden)shut();else if(!$('edit').hidden)$('edone').click();else if(!$('themes').hidden)$('done').click();else if(!$('sets').hidden)$('sdone').click();
   else if(!$('cheat').hidden)$('c-no').click();else if($('home').hidden)$('hm').click();else return'exit';return'stay'};
@@ -617,4 +617,4 @@ window.appReady=!!document.querySelector('#board>div')&&!!document.querySelector
 </script>
 </body>
 </html>
-<!--game:8-->
+<!--game:9-->

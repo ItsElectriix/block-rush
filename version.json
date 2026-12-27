@@ -1,6 +1,7 @@
 {
-  "code": 4,
-  "game": 8,
-  "name": "1.7",
-  "notes": "You can now reset your scores in Settings. It asks three times first."
+  "code": 6,
+  "game": 9,
+  "loud": 9,
+  "name": "1.0",
+  "notes": "The first full release. Tiny fixes can now arrive quietly, without this message."
 }
