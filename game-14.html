@@ -266,7 +266,7 @@ const SH=[['1',2],['11',3],['1/1',3],['111',4],['1/1/1',4],['1111',3],['1/1/1/1'
 // Added later: saved games point at shapes by position, so new ones only ever go on the end.
 // Diagonals (Normal and Hard)
 ['10/01',3,1],['01/10',3,1],['100/010/001',2,2],['001/010/100',2,2],
-// Weird shapes (Hard only), none bigger than 3 x 3
+// Weird shapes (Hard only), none bigger than 3 x 3. Hard also gets every other block, but about 9 in 10 are weird: with turning, more plain ones make it easier than Normal
 ...['010/111/010','101/010/101','111/101/111'].map(x=>[x,0,2]),
 ...['101/111','111/101','11/10/11','11/01/11'].map(x=>[x,0,3]),
 ...['101/010','010/101','10/01/10','01/10/01'].map(x=>[x,0,3]),
@@ -277,7 +277,7 @@ const SH=[['1',2],['11',3],['1/1',3],['111',4],['1/1/1',4],['1111',3],['1/1/1/1'
 ...['101/010/010','010/010/101','100/011/100','001/110/001'].map(x=>[x,0,2]),
 // The rest of the turns, so every Hard shape can be rotated all the way round
 ...['001/111/010','010/111/100','100/111/010','010/111/001'].map(x=>[x,0,1])
-].map(([s,w,hard=0])=>{const r=s.split('/');return{w:{easy:s.includes('0')?0:w,normal:w,hard:hard||(r.length===2&&r[0].length===2&&s.length===5&&w===2?1:0)},cw:r[0].length,ch:r.length,c:r.flatMap((l,y)=>[...l].flatMap((v,x)=>v==='1'?[[x,y]]:[]))}});
+].map(([s,w,hard=0])=>{const r=s.split('/');return{w:{easy:s.includes('0')?0:w,normal:w,hard:w?hard||1:hard*6},cw:r[0].length,ch:r.length,c:r.flatMap((l,y)=>[...l].flatMap((v,x)=>v==='1'?[[x,y]]:[]))}});
 // Hard mode: NEXT[s] is shape s after a quarter turn clockwise
 const id=c=>c.map(p=>p.join()).sort().join(' '),IDS=SH.map(p=>id(p.c)),NEXT=SH.map((p,s)=>{const t=IDS.indexOf(id(p.c.map(([x,y])=>[p.ch-1-y,x])));return t<0?s:t});
 const turns=s=>gm!=='hard'?[s]:[s,NEXT[s],NEXT[NEXT[s]],NEXT[NEXT[NEXT[s]]]];
@@ -285,7 +285,7 @@ const FAST=1.35; // default block speed relative to the finger; the slider runs 
 let fast=FAST;
 let topC=0,bestU=0;
 // Game modes. Each has its own records and its own unfinished game
-const GM={easy:['Easy','Straight lines, squares and rectangles'],normal:['Normal','All the usual blocks, plus diagonals'],hard:['Hard','Weird shapes, up to 3 by 3. Tap a block to turn it']};
+const GM={easy:['Easy','Straight lines, squares and rectangles'],normal:['Normal','All the usual blocks, plus diagonals'],hard:['Hard','Every block, plus weird shapes. Tap a block to turn it']};
 let gm='normal',recs={},slots={};
 let S,hist=[],best=0,sound=true,drag=null,shown=0;
 
@@ -624,7 +624,7 @@ function info(m){
   if(m==='hard'){const seen=new Set();L=L.filter(s=>{if(seen.has(s))return false;let t=s;do{seen.add(t);t=NEXT[t]}while(t!==s);return true})}
   L.sort((a,b)=>SH[a].c.length-SH[b].c.length||SH[a].cw-SH[b].cw);
   Object.keys(GM).forEach(k=>$('i-'+k).setAttribute('aria-pressed',k===m));
-  $('it').textContent=m==='hard'?`${L.length} weird shapes, up to 3 by 3. You can turn every one by tapping it.`:`${L.length} blocks. ${GM[m][1]}. They come exactly as shown and don’t turn.`;
+  $('it').textContent=m==='hard'?`${L.length} shapes: everything from Easy and Normal, plus weird ones. Tap a block to turn it.`:`${L.length} blocks. ${GM[m][1]}. They come exactly as shown and don’t turn.`;
   $('ig').innerHTML=L.map((s,k)=>`<div>${piece({s,c:k%COL.length,e:-1})}</div>`).join('');
 }
 Object.keys(GM).forEach(m=>$('i-'+m).onclick=()=>info(m));
@@ -691,11 +691,11 @@ let inApp=false;
 $('uy').onclick=()=>{if(!inApp){$('up').hidden=true;location.href=GET;return}$('uy').textContent='Updating…';$('uy').disabled=true;$('un').hidden=true;location.href='https://appassets.androidplatform.net/update-game'};
 window.appUpdateFailed=()=>{$('uy').disabled=false;$('uy').textContent='Try again';$('un').hidden=false;$('un').textContent='The update didn’t download. Check your internet and try again.'};$('ul').onclick=()=>{$('up').hidden=true};bar.onclick=()=>{$('up').hidden=false};
 // Settings: check for updates by hand. Apps older than 1.5 can't, so they are pointed to the newest app
-$('rz').insertAdjacentHTML('beforebegin','<button class="row" id="uc"><span>Check for updates<small id="us" role="status">You have version '+'1.1.2'+'</small></span><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2-5l2 2M19 4v5h-5"/></svg></button>');
+$('rz').insertAdjacentHTML('beforebegin','<button class="row" id="uc"><span>Check for updates<small id="us" role="status">You have version '+'1.1.3'+'</small></span><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2-5l2 2M19 4v5h-5"/></svg></button>');
 let old=false,wait;const us=t=>{clearTimeout(wait);$('us').textContent=t};
 $('uc').onclick=()=>{if(old){location.href=GET;return}if(!window.appVersion){old=true;return us('This button needs the newest app. Tap again to get it, and install it over this one to keep your scores.')}
   us('Checking…');wait=setTimeout(()=>us('Couldn’t check. Look at your internet and try again.'),30000);location.href='https://appassets.androidplatform.net/check-update'};
-window.appUpdateQuiet=()=>us('A small fix is ready. It starts next time you open the game.');window.appUpdateNone=()=>us('You’re up to date with version '+'1.1.2');window.appUpdateOffline=()=>us('Couldn’t check. Look at your internet and try again.');
+window.appUpdateQuiet=()=>us('A small fix is ready. It starts next time you open the game.');window.appUpdateNone=()=>us('You’re up to date with version '+'1.1.3');window.appUpdateOffline=()=>us('Couldn’t check. Look at your internet and try again.');
 window.appBack=()=>{
   if(!$('up').hidden)$('up').hidden=true;else if(!$('sure').hidden)$('sx').click();else if(!cp.hidden)shut();else if(!$('edit').hidden)$('edone').click();else if(!$('themes').hidden)$('done').click();else if(!$('sets').hidden)$('sdone').click();else if(!$('info').hidden)$('idone').click();
   else if(!$('cheat').hidden)$('c-no').click();else if($('home').hidden)$('hm').click();else return'exit';return'stay'};
@@ -704,4 +704,4 @@ window.appReady=!!document.querySelector('#board>div')&&!!document.querySelector
 </script>
 </body>
 </html>
-<!--game:13-->
+<!--game:14-->
