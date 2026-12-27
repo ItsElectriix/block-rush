@@ -1,11 +1,14 @@
 {
-  "tag": "v1.0",
-  "title": "Block Rush 1.0",
+  "tag": "v1.1",
+  "title": "Block Rush 1.1",
   "alpha": false,
   "notes": [
-    "The first full release",
-    "Tiny fixes can now arrive quietly, with no pop-up",
-    "Everything from the 1.7 Alpha test version",
-    "Already have the app? Install this over it. Don't uninstall first, or your scores will be wiped"
+    "New modes: Easy, Normal and Hard",
+    "Easy has straight lines, squares and rectangles",
+    "Normal has all the usual blocks, plus diagonals 2 and 3 long",
+    "Hard has weird shapes, none bigger than 3 by 3",
+    "Each mode keeps its own records and unfinished game. Scores from before are now Normal scores",
+    "Drag sensitivity slider in Settings (added in 1.0.1)",
+    "Already have the app? Update inside it, or install this over it. Don't uninstall first, or your scores will be wiped"
   ]
 }
