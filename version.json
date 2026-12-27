@@ -1,7 +1,7 @@
 {
   "code": 6,
-  "game": 11,
-  "loud": 11,
-  "name": "1.1",
-  "notes": "New Easy, Normal and Hard modes. Your current scores are now your Normal scores."
+  "game": 12,
+  "loud": 12,
+  "name": "1.1.1",
+  "notes": "In Hard mode, tap a block to turn it."
 }

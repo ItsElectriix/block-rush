@@ -78,9 +78,11 @@ header{position:relative;width:var(--b);min-width:min(320px,calc(100cqw - 32px))
 .pc{display:grid;grid-auto-rows:var(--p);font-size:calc(var(--p)*.55)}
 .pc i{display:block;margin:1px}
 #tray .held .pc{opacity:0}
+#tip{position:absolute;bottom:6px;left:0;right:0;margin:0;text-align:center;font-size:14px;color:var(--ink2);pointer-events:none}#tip[hidden]{display:none}
+.turn{animation:turn .16s ease-out}@keyframes turn{0%{transform:rotate(-90deg)}}
 .ghost{position:fixed;left:0;top:0;z-index:9;pointer-events:none;will-change:transform}
 </style>
-<div class="shelf"><div id="tray"></div></div>
+<div class="shelf"><div id="tray"></div><p id="tip" hidden>Tap a block to turn it</p></div>
 
 <style>
 #themes,#edit,#sets{position:absolute;inset:0;z-index:6;background:var(--shelf);overflow-y:auto;padding:12px 16px 24px}
@@ -262,14 +264,19 @@ const SH=[['1',2],['11',3],['1/1',3],['111',4],['1/1/1',4],['1111',3],['1/1/1/1'
 ...['110/010/011','011/010/110','100/111/001','001/111/100'].map(x=>[x,0,2]),
 ...['111/010/010','010/010/111','100/111/100','001/111/001'].map(x=>[x,0,2]),
 ...['100/110/011','001/011/110','110/011/001','011/110/100'].map(x=>[x,0,2]),
-...['110/011/010','010/110/011','011/110/010','010/011/110'].map(x=>[x,0,2]),
-...['101/010/010','010/010/101','100/011/100','001/110/001'].map(x=>[x,0,2])
+...['110/011/010','010/110/011','011/110/010','010/011/110'].map(x=>[x,0,1]),
+...['101/010/010','010/010/101','100/011/100','001/110/001'].map(x=>[x,0,2]),
+// The rest of the turns, so every Hard shape can be rotated all the way round
+...['001/111/010','010/111/100','100/111/010','010/111/001'].map(x=>[x,0,1])
 ].map(([s,w,hard=0])=>{const r=s.split('/');return{w:{easy:s.includes('0')?0:w,normal:w,hard:hard||(r.length===2&&r[0].length===2&&s.length===5&&w===2?1:0)},cw:r[0].length,ch:r.length,c:r.flatMap((l,y)=>[...l].flatMap((v,x)=>v==='1'?[[x,y]]:[]))}});
+// Hard mode: NEXT[s] is shape s after a quarter turn clockwise
+const id=c=>c.map(p=>p.join()).sort().join(' '),IDS=SH.map(p=>id(p.c)),NEXT=SH.map((p,s)=>{const t=IDS.indexOf(id(p.c.map(([x,y])=>[p.ch-1-y,x])));return t<0?s:t});
+const turns=s=>gm!=='hard'?[s]:[s,NEXT[s],NEXT[NEXT[s]],NEXT[NEXT[NEXT[s]]]];
 const FAST=1.35; // default block speed relative to the finger; the slider runs evenly either side of it
 let fast=FAST;
 let topC=0,bestU=0;
 // Game modes. Each has its own records and its own unfinished game
-const GM={easy:['Easy','Straight lines, squares and rectangles'],normal:['Normal','All the usual blocks, plus diagonals'],hard:['Hard','Weird shapes, up to 3 by 3']};
+const GM={easy:['Easy','Straight lines, squares and rectangles'],normal:['Normal','All the usual blocks, plus diagonals'],hard:['Hard','Weird shapes, up to 3 by 3. Tap a block to turn it']};
 let gm='normal',recs={},slots={};
 let S,hist=[],best=0,sound=true,drag=null,shown=0;
 
@@ -294,7 +301,7 @@ function deal(b){
   return out.sort(()=>Math.random()-.5);
 }
 const fresh=()=>{const b=Array(64).fill(0);return{b,hand:deal(b),score:0,combo:0,hit:0}};
-const dead=()=>!S.hand.some(h=>h&&spots(S.b,SH[h.s]).length);
+const dead=()=>!S.hand.some(h=>h&&turns(h.s).some(s=>spots(S.b,SH[s]).length));
 // Block textures (40 x 40), drawn in see-through black and white so they work on every block colour
 const ln=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,sh=(d,c)=>`<path d="${d}" fill="${c}"/>`,five=[0,1,2,3,4];
 const W=a=>`rgba(255,255,255,${a})`,K=a=>`rgba(0,0,0,${a})`;
@@ -394,10 +401,10 @@ const piece=h=>{const p=SH[h.s];return`<div class="pc" style="grid-template-colu
 
 function draw(){
   cells.forEach((c,i)=>{c.innerHTML=S.b[i]?tile(S.b[i]):''});
-  [...$('tray').children].forEach((t,i)=>{const h=S.hand[i];t.innerHTML=h?piece(h):'';t.disabled=!h;t.className=h&&!spots(S.b,SH[h.s]).length?'stuck':'';t.setAttribute('aria-label',h?`Block ${i+1}, ${SH[h.s].cw} wide, ${SH[h.s].ch} tall`:'Empty')});
+  [...$('tray').children].forEach((t,i)=>{const h=S.hand[i];t.innerHTML=h?piece(h):'';t.disabled=!h;t.className=h&&!spots(S.b,SH[h.s]).length?'stuck':'';t.setAttribute('aria-label',h?`Block ${i+1}, ${SH[h.s].cw} wide, ${SH[h.s].ch} tall${gm==='hard'?', tap or press R to turn':''}`:'Empty')});
   $('best').textContent=best.toLocaleString();$('bl').textContent=S.cheat?'Cheater! Best':GM[gm][0]+' best';$('undo').disabled=!hist.length;
   $('snd').setAttribute('aria-checked',sound);$('sns').textContent=sound?'On':'Off';
-  undoText('su',S.undos||0);count();
+  $('tip').hidden=gm!=='hard';undoText('su',S.undos||0);count();
 }
 let raf,prank=0;function count(){if(prank)return;cancelAnimationFrame(raf);const d=S.score-shown;shown=Math.abs(d)<2||d<0?S.score:shown+Math.ceil(d/4);$('score').textContent=shown.toLocaleString();if(shown!==S.score)raf=requestAnimationFrame(count)}
 
@@ -439,7 +446,13 @@ function hint(h,at){
   SH[h.s].c.forEach(([x,y])=>{const c=cells[(at[1]+y)*N+at[0]+x];c.classList.add('gh');c.style.setProperty('--c',COL[h.c])});
   l.flat().forEach(i=>{cells[i].classList.add('will');cells[i].style.setProperty('--c',COL[h.c]);const t=cells[i].firstChild;t&&t.style});
 }
+function turn(i){
+  const h=S.hand[i];if(gm!=='hard'||!h||drag)return;
+  h.s=NEXT[h.s];draw();save();beep([494],'sine');$('tray').children[i].firstChild?.classList.add('turn');
+}
 function move(e){
+  // A press only becomes a drag once it moves, so a tap never drops a block; in Hard a tap turns it instead
+  if(!drag.go){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<8)return;drag.go=1;drag.g.style.visibility='';drag.el.classList.add('held')}
   const d=drag,r=d.r,q=r.width/N,p=SH[d.h.s],w=p.cw*q,h=p.ch*q;
   let x=e.clientX-w/2,y=e.clientY-h/2;
   // On touch the block outruns the finger, so a short swipe crosses the board, and it stops at the board's edges
@@ -458,10 +471,10 @@ for(let i=0;i<3;i++){
     if(drag||!S.hand[i]||!$('over').hidden||!$('cheat').hidden||e.button)return;
     e.preventDefault();t.setPointerCapture(e.pointerId);
     const h=S.hand[i],g=document.createElement('div');g.className='ghost';g.style.setProperty('--p',board.getBoundingClientRect().width/N+'px');g.innerHTML=piece(h);document.body.append(g);
-    drag={i,h,g,el:t,r:board.getBoundingClientRect(),sx:e.clientX,sy:e.clientY,id:e.pointerId,touch:e.pointerType!=='mouse',ok:spots(S.b,SH[h.s]),at:null};t.classList.add('held');move(e);
+    drag={i,h,g,el:t,r:board.getBoundingClientRect(),sx:e.clientX,sy:e.clientY,id:e.pointerId,touch:e.pointerType!=='mouse',ok:spots(S.b,SH[h.s]),at:null};if(gm==='hard')g.style.visibility='hidden';else t.classList.add('held');move(e);
   });
   t.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId)move(e)});
-  t.addEventListener('pointerup',e=>{if(drag?.id===e.pointerId)drop(true)});
+  t.addEventListener('pointerup',e=>{if(drag?.id!==e.pointerId)return;const tap=!drag.go;drop(!tap);if(tap)turn(i)});
   t.addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)drop(false)});
   // Keyboard: Enter picks up, arrows jump between valid spots, Enter places, Escape cancels
   t.addEventListener('keydown',e=>{
@@ -470,7 +483,8 @@ for(let i=0;i<3;i++){
       if(drag?.key)return drop(true);
       const h=S.hand[i];if(!h||drag)return;const ok=spots(S.b,SH[h.s]);if(!ok.length)return;
       drag={key:1,i,h,el:t,ok,at:ok[ok.length>>1]};t.classList.add('held');hint(h,drag.at);
-    }else if(drag?.key&&k==='Escape')drop(false);
+    }else if(k==='r'||k==='R')turn(i);
+    else if(drag?.key&&k==='Escape')drop(false);
     else if(drag?.key&&D){e.preventDefault();const[x,y]=drag.at;
       const n=drag.ok.map(o=>{const a=(o[0]-x)*D[0]+(o[1]-y)*D[1],s=Math.abs((o[0]-x)*D[1])+Math.abs((o[1]-y)*D[0]);return{o,a,v:a+s*2}}).filter(o=>o.a>0).sort((a,b)=>a.v-b.v)[0];
       if(n){drag.at=n.o;hint(drag.h,n.o)}}
@@ -654,11 +668,11 @@ let inApp=false;
 $('uy').onclick=()=>{if(!inApp){$('up').hidden=true;location.href=GET;return}$('uy').textContent='Updating…';$('uy').disabled=true;$('un').hidden=true;location.href='https://appassets.androidplatform.net/update-game'};
 window.appUpdateFailed=()=>{$('uy').disabled=false;$('uy').textContent='Try again';$('un').hidden=false;$('un').textContent='The update didn’t download. Check your internet and try again.'};$('ul').onclick=()=>{$('up').hidden=true};bar.onclick=()=>{$('up').hidden=false};
 // Settings: check for updates by hand. Apps older than 1.5 can't, so they are pointed to the newest app
-$('rz').insertAdjacentHTML('beforebegin','<button class="row" id="uc"><span>Check for updates<small id="us" role="status">You have version '+'1.1'+'</small></span><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2-5l2 2M19 4v5h-5"/></svg></button>');
+$('rz').insertAdjacentHTML('beforebegin','<button class="row" id="uc"><span>Check for updates<small id="us" role="status">You have version '+'1.1.1'+'</small></span><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2-5l2 2M19 4v5h-5"/></svg></button>');
 let old=false,wait;const us=t=>{clearTimeout(wait);$('us').textContent=t};
 $('uc').onclick=()=>{if(old){location.href=GET;return}if(!window.appVersion){old=true;return us('This button needs the newest app. Tap again to get it, and install it over this one to keep your scores.')}
   us('Checking…');wait=setTimeout(()=>us('Couldn’t check. Look at your internet and try again.'),30000);location.href='https://appassets.androidplatform.net/check-update'};
-window.appUpdateQuiet=()=>us('A small fix is ready. It starts next time you open the game.');window.appUpdateNone=()=>us('You’re up to date with version '+'1.1');window.appUpdateOffline=()=>us('Couldn’t check. Look at your internet and try again.');
+window.appUpdateQuiet=()=>us('A small fix is ready. It starts next time you open the game.');window.appUpdateNone=()=>us('You’re up to date with version '+'1.1.1');window.appUpdateOffline=()=>us('Couldn’t check. Look at your internet and try again.');
 window.appBack=()=>{
   if(!$('up').hidden)$('up').hidden=true;else if(!$('sure').hidden)$('sx').click();else if(!cp.hidden)shut();else if(!$('edit').hidden)$('edone').click();else if(!$('themes').hidden)$('done').click();else if(!$('sets').hidden)$('sdone').click();
   else if(!$('cheat').hidden)$('c-no').click();else if($('home').hidden)$('hm').click();else return'exit';return'stay'};
@@ -667,4 +681,4 @@ window.appReady=!!document.querySelector('#board>div')&&!!document.querySelector
 </script>
 </body>
 </html>
-<!--game:11-->
+<!--game:12-->
